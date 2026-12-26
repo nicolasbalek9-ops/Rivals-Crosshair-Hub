@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crosshair Rivals Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#10131a;--panel:#1b202b;--muted:#a9b0bd;--accent:#b9fa57;--line:#343c49}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f5f8;font:15px/1.5 system-ui,Arial,sans-serif}main{max-width:1180px;margin:auto;padding:28px 20px 60px}h1{font-size:clamp(28px,5vw,46px);line-height:1.04;margin:0;color:var(--accent);letter-spacing:-.05em}h2{font-size:23px;margin:0 0 12px}h3{margin:0 0 8px}p{margin:8px 0;color:var(--muted)}header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}nav,.actions{display:flex;gap:8px;flex-wrap:wrap}button,select,input,textarea{font:inherit;color:inherit}button,select{cursor:pointer;background:#262b37;border:1px solid var(--line);border-radius:8px;padding:10px 14px}button:hover,button:focus-visible{border-color:var(--accent)}button.primary,button[aria-pressed=true]{background:var(--accent);color:#17210a;font-weight:700;border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}section{border:1px solid var(--line);background:var(--panel);padding:20px;border-radius:14px;margin:16px 0}.layout{display:grid;grid-template-columns:1fr 1.15fr;gap:20px}.preview{background:radial-gradient(ellipse at center,#414d5c,#252d39);border-radius:12px;width:100%;height:auto;display:block;margin:10px 0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}.field{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #303746;padding:9px 0}.field label{flex:1}.field input[type=range]{width:90px;accent-color:var(--accent)}input[type=checkbox]{accent-color:var(--accent);width:19px;height:19px}input[type=color]{height:32px;width:48px;background:none;border:0;padding:0}output{color:var(--accent);min-width:30px;text-align:right;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}.tile{background:#242a35;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}.tile.active{border-color:var(--accent)}.tile canvas{width:100%;height:90px;display:block;background:radial-gradient(ellipse,#3b4754,#252b36);border-radius:7px;margin-bottom:8px}.tile button{padding:7px 10px;width:100%;margin-top:7px;font-size:13px}.tile button.secondary{background:transparent}textarea{width:100%;min-height:86px;resize:vertical;background:#10131a;border:1px solid var(--line);border-radius:8px;padding:10px;overflow-wrap:anywhere;word-break:break-all;font:12px/1.5 monospace}details summary{cursor:pointer;color:var(--accent);margin-bottom:8px}.status{border:1px solid #46553b;background:#202e1a;border-radius:9px;padding:10px 14px;margin-top:12px;color:#d8f6bf;min-height:44px}.status.error{background:#3d2326;border-color:#895252;color:#ffc2c2}.muted{color:var(--muted);font-size:13px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}a{color:var(--accent)}[hidden]{display:none!important}@media(max-width:750px){main{padding:20px 12px}.layout,.fields{grid-template-columns:1fr}section{padding:15px}}
+</style></head><body><main>
+<header><div><h1>CROSSHAIR RIVALS</h1><p>Crosshair Studio · 52 presetov a Video Settings podľa RIVALS</p></div><nav><button id="tabCross" aria-pressed="true">Crosshair</button><button id="tabVideo" aria-pressed="false">Video Settings</button></nav></header>
+<section id="crossPage"><div class="layout"><div><h2 id="presetName">Tvoj crosshair</h2><canvas class="preview" id="preview" width="360" height="210" aria-label="Náhľad crosshairu"></canvas><div class="actions"><button class="primary" data-copy="cross">Copy Crosshair Code</button><button data-manual="cross">Hodnoty ručne</button></div><p class="muted">Náhľad je orientačný; veľkosť v hre závisí od rozlíšenia a mierky HUD.</p></div><div><h2>Editor</h2><div class="fields" id="crossFields"></div></div></div><hr style="border:0;border-top:1px solid #343c49;margin:24px 0"><div class="toolbar"><h2>52 crosshairov</h2><label>Štýl <select id="filter"><option value="all">Všetky</option></select></label></div><div class="grid" id="grid"></div></section>
+<section id="videoPage" hidden><h2>Video Settings</h2><p>Vyber profil alebo zmeň vlastné hodnoty. Crosshair ani citlivosť sa tým nezmenia.</p><div class="actions" id="profiles"><button data-profile="original">Pôvodné</button><button data-profile="performance">Performance / FPS</button><button data-profile="balanced">Balanced</button><button data-profile="quality">Quality</button></div><div class="fields" id="videoFields"></div><div class="actions" style="margin-top:18px"><button class="primary" data-copy="video">Copy Video Code</button><button data-copy="combined">Copy Crosshair + Video</button><button id="copyManualGame">Kopírovať všetky ručné nastavenia</button><button data-manual="video">Hodnoty ručne</button></div><div id="gameSettings"></div><p class="muted">Roblox Graphics Quality je samostatné nastavenie: ESC → Settings → Graphics Mode: Manual → Graphics Quality. Nižšia hodnota môže pomôcť výkonu; FPS nie sú garantované.</p></section>
+<section><h2>Import a export</h2><p>V RIVALS otvor Settings, vyber voľný profil a otvor zdieľanie/import nastavení. Vlož skopírovaný kód a stlač Import. Zálohuj si pôvodný profil.</p><label for="importText">Vlož svoj pôvodný kód z hry (celý alebo sekciu)</label><textarea id="importText" placeholder="Vlož export RIVALS..."></textarea><div class="actions"><button id="importBtn">Načítať kód</button><button data-copy="combined">Copy Crosshair + Video</button><button id="fullCopy" data-copy="full" disabled>Copy Entire Settings</button></div><p class="muted" id="baseInfo">Kompletný export sa sprístupní po načítaní celého profilu. Ostatné hodnoty zostanú z tvojho exportu.</p><label for="outputText">Výstup – ak kopírovanie nefunguje, Ctrl+A a Ctrl+C v tomto poli</label><textarea id="outputText" readonly placeholder="Tu sa zobrazí vytvorený kód alebo ručné hodnoty."></textarea><div class="actions"><button id="selectOutput">Označiť výstup</button></div><div class="status" id="status" role="status" aria-live="polite">Vyber si crosshair alebo Video Settings.</div><details><summary>Ak hra odmietne kód</summary><p>Kód je vytvorený v rovnakom formáte ako tvoj vzor (obrátený JSON s posunom bajtov o 1). Overené je kódovanie a dekódovanie na stránke, nie vykonanie importu v Roblox klientovi. Ak samostatná sekcia nefunguje, vlož svoj úplný export, uprav nastavenia a použi Copy Entire Settings, alebo zadaj ručné hodnoty v hre.</p><p><a href="https://www.robloxcodeshq.com/guides/rivals-settings-and-crosshair/" target="_blank" rel="noopener">Návod na import profilov</a> · <a href="https://en.help.roblox.com/hc/en-us/articles/203314310-Graphics-Quality" target="_blank" rel="noopener">Roblox Graphics Quality</a></p></details></section>
+</main><script>
+const BASE={"cross":[["Crosshair Disabled",false],["Crosshair Scale",1],["Crosshair Rotation",0],["Crosshair Static",true],["Crosshair Show While Aiming",true],["Crosshair Show While Inspecting",false],["Crosshair Override Shotgun",true],["Crosshair Bars Enabled",true],["Crosshair Bars Color","#ffff00"],["Crosshair Bars Spacing",0],["Crosshair Bars Length",3],["Crosshair Bars Thickness",2],["Crosshair Bars Transparency",0],["Crosshair Bars Shape","Sharp"],["Crosshair Bars Top Enabled",true],["Crosshair Bars Bottom Enabled",true],["Crosshair Bars Right Enabled",true],["Crosshair Bars Left Enabled",true],["Crosshair Dot Enabled",true],["Crosshair Dot Color","#ff0008"],["Crosshair Dot Thickness",0],["Crosshair Dot Transparency",0],["Crosshair Dot Shape","Round"],["Crosshair Circle Enabled",true],["Crosshair Circle Color","#ff0000"],["Crosshair Circle Size",0],["Crosshair Circle Thickness",1],["Crosshair Circle Transparency",0],["Crosshair Circle Shape","Circle"],["Crosshair Outline Enabled",true],["Crosshair Outline Color","#fafffd"],["Crosshair Outline Thickness",1],["Crosshair Outline Transparency",0],["Crosshair Outline Type","Miter"],["Crosshair Hitmarker Enabled",true],["Crosshair Hitmarker Scale",1],["Crosshair Hitmarker Rotation",0],["Crosshair Hitmarker Transparency",0],["Crosshair Hitmarker Color","#ffffff"],["Crosshair Hitmarker Transparency Crit",0],["Crosshair Hitmarker Color Crit","#ff32c8"],["Crosshair Scoped Bars",true],["Crosshair Scoped Red Dot",true],["Crosshair Scoped Red Dot Color","#ff3232"]],"video":[["Shadows Disabled",false],["Textures Disabled",false],["Wraps Disabled",false],["Camera FOV",100],["Camera FOV Effects",false],["Camera Zoom Effects",0.3],["Camera Zoom Effects Scoped",0.75],["Camera Shake",false]]};
+'use strict';
+const $=id=>document.getElementById(id);
+const clone=a=>a.map(p=>[...p]);
+const get=(a,k)=>a.find(p=>p[0]===k)?.[1];
+function set(a,k,v){const p=a.find(p=>p[0]===k);if(p)p[1]=v;else a.push([k,v]);}
+let cross=clone(BASE.cross),video=clone(BASE.video),fullBase=null,selected=-1;
+function encode(a){return Array.from(new TextEncoder().encode(JSON.stringify(a))).reverse().map(b=>String.fromCharCode((b+1)&255)).join('')}
+function decode(s){const chars=Array.from(s.trim());if(!chars.length||chars.some(c=>c.charCodeAt(0)>255))throw Error('Neplatný kód.');let a;try{a=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(chars.reverse(),c=>(c.charCodeAt(0)+255)&255)));}catch{throw Error('Kód sa nedá dekódovať. Skontroluj, či je skopírovaný celý.')}
+ if(!Array.isArray(a)||!a.length||!a.every(p=>Array.isArray(p)&&p.length===2&&typeof p[0]==='string'&&['string','number','boolean'].includes(typeof p[1]))||new Set(a.map(p=>p[0])).size!==a.length)throw Error('Neplatný zoznam nastavení.');return a}
+function checked(a){const s=encode(a);if(JSON.stringify(decode(s))!==JSON.stringify(a))throw Error('Kontrola exportu zlyhala.');return s}
+const groups=['Classic','Dot','Circle','Tactical T','Compact','Diamond','Chevron','Orbit','X-Ray','Hybrid'];
+const colors=['#00ff00','#ffffff','#00ffff','#ff0000','#ffff00','#ff00ff','#ff8800','#0088ff'];
+function preset(i){const a=clone(BASE.cross),t=Math.floor(i/5),v=i%5,c=colors[i%colors.length]; const f=(k,x)=>set(a,'Crosshair '+k,x);
+ f('Disabled',false);f('Static',true);f('Scale',1);f('Rotation',[5,8].includes(t)?45:t===6?180:0);
+ for(const k of ['Bars','Dot','Circle']){f(k+' Color',c);f(k+' Transparency',0)}
+ f('Bars Enabled',![1,2].includes(t));f('Dot Enabled',[1,6,9].includes(t));f('Circle Enabled',[2,7,9].includes(t));
+ f('Bars Top Enabled',t!==3&&t!==6);for(const d of ['Bottom','Right','Left'])f('Bars '+d+' Enabled',true);
+ f('Bars Length',(t===4?[2,3,4,5,6]:[3,5,7,9,12])[v]);f('Bars Spacing',(t===4?[1,1,2,2,3]:[0,2,4,6,8])[v]);
+ f('Bars Thickness',[1,1,2,2,3][v]);f('Dot Thickness',[1,2,3,4,5][v]);f('Circle Size',[3,5,7,9,12][v]);f('Circle Thickness',1);f('Outline Enabled',true);f('Outline Thickness',1);f('Outline Color','#10131a');
+ return a;
+}
+function draw(canvas,a){const ctx=canvas.getContext('2d'),g=k=>get(a,'Crosshair '+k);ctx.clearRect(0,0,canvas.width,canvas.height);if(g('Disabled'))return;ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate((+g('Rotation')||0)*Math.PI/180);const scale=2*(+g('Scale')||1);ctx.scale(scale,scale);
+ const outline=g('Outline Enabled')?Math.max(0,+g('Outline Thickness')||0):0;
+ const alpha=k=>Math.max(0,Math.min(1,1-(+g(k+' Transparency')||0)));
+ function layer(k,shape){if(outline){ctx.globalAlpha=alpha(k)*alpha('Outline');ctx.fillStyle=ctx.strokeStyle=g('Outline Color');shape(outline)}ctx.globalAlpha=alpha(k);ctx.fillStyle=ctx.strokeStyle=g(k+' Color');shape(0)}
+ if(g('Bars Enabled'))layer('Bars',o=>{const l=+g('Bars Length')||0,space=+g('Bars Spacing')||0,t=Math.max(0.5,+g('Bars Thickness')||1);for(const [angle,d] of [[0,'Right'],[Math.PI/2,'Bottom'],[Math.PI,'Left'],[-Math.PI/2,'Top']]){if(!g('Bars '+d+' Enabled'))continue;ctx.save();ctx.rotate(angle);ctx.beginPath();if(g('Bars Shape')==='Round')ctx.roundRect(space-o,-t/2-o,l+2*o,t+2*o,(t+2*o)/2);else ctx.rect(space-o,-t/2-o,l+2*o,t+2*o);ctx.fill();ctx.restore()}});
+ if(g('Circle Enabled'))layer('Circle',o=>{ctx.beginPath();ctx.lineWidth=Math.max(.5,+g('Circle Thickness')||1)+2*o;ctx.arc(0,0,Math.max(0.5,+g('Circle Size')||0),0,Math.PI*2);ctx.stroke()});
+ if(g('Dot Enabled'))layer('Dot',o=>{let r=Math.max(.5,(+g('Dot Thickness')||0)/2)+o;ctx.beginPath();if(g('Dot Shape')==='Round')ctx.arc(0,0,r,0,Math.PI*2);else ctx.rect(-r,-r,r*2,r*2);ctx.fill()});ctx.restore();
+}
+const crossSpec=[['Crosshair Static','Static','check'],['Crosshair Scale','Scale','range',.5,3,.1],['Crosshair Rotation','Rotation','range',0,360,1],['Crosshair Bars Enabled','Bars enabled','check'],['Crosshair Bars Color','Bars color','color'],['Crosshair Bars Length','Bars length','range',1,20,1],['Crosshair Bars Spacing','Bars spacing','range',0,20,1],['Crosshair Bars Thickness','Bars thickness','range',1,8,1],['Crosshair Dot Enabled','Dot enabled','check'],['Crosshair Dot Color','Dot color','color'],['Crosshair Dot Thickness','Dot thickness','range',0,10,1],['Crosshair Circle Enabled','Circle enabled','check'],['Crosshair Circle Color','Circle color','color'],['Crosshair Circle Size','Circle size','range',0,20,1],['Crosshair Circle Thickness','Circle thickness','range',1,8,1],['Crosshair Outline Enabled','Outline enabled','check'],['Crosshair Outline Color','Outline color','color'],['Crosshair Outline Thickness','Outline thickness','range',1,5,1]];
+const vidSpec=[['Shadows Disabled','Shadows disabled','check'],['Textures Disabled','Textures disabled','check'],['Wraps Disabled','Wraps disabled','check'],['Camera FOV','Camera FOV','range',60,120,1],['Camera FOV Effects','FOV effects','check'],['Camera Shake','Camera shake','check'],['Camera Zoom Effects','Camera zoom effects','range',0,1,.05],['Camera Zoom Effects Scoped','Scoped zoom effects','range',0,1,.05]];
+function status(s,bad=false){$('status').textContent=s;$('status').classList.toggle('error',bad)}
+function fields(container,a,spec,change){container.replaceChildren();for(const [key,label,type,min,max,step] of spec){const row=document.createElement('div'),lab=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');row.className='field';lab.textContent=label;input.id=container.id+'-'+key.replaceAll(' ','-');lab.htmlFor=input.id;input.type=type==='check'?'checkbox':type;
+ const v=get(a,key);if(type==='check')input.checked=!!v;else {if(type==='range'){input.min=min;input.max=max;input.step=step;out.value=v;}input.value=v;}
+ input.addEventListener('input',()=>{let value=type==='check'?input.checked:type==='range'?+input.value:input.value;set(a,key,value);out.value=value;change()});row.append(lab,input);if(type==='range')row.append(out);container.append(row)}}
+function renderCross(){fields($('crossFields'),cross,crossSpec,()=>{selected=-1;$('presetName').textContent='Vlastný crosshair';draw($('preview'),cross);highlight()});draw($('preview'),cross);highlight()}
+function renderVideo(){fields($('videoFields'),video,vidSpec,()=>{for(const b of document.querySelectorAll('[data-profile]'))b.setAttribute('aria-pressed','false')})}
+function highlight(){for(const t of document.querySelectorAll('.tile'))t.classList.toggle('active',+t.dataset.i===selected)}
+function choose(i){cross=preset(i);selected=i;$('presetName').textContent=groups[Math.floor(i/5)]+' '+(i%5+1);renderCross();status('Crosshair vybraný. Video Settings zostali nezmenené.')}
+function profile(mode){if(mode==='original')video=clone(BASE.video);else {const power=mode==='performance',balanced=mode==='balanced';for(const k of ['Shadows Disabled','Textures Disabled','Wraps Disabled'])set(video,k,power||(balanced&&k==='Shadows Disabled'));set(video,'Camera FOV Effects',mode==='quality');set(video,'Camera Shake',false)}renderVideo();for(const b of document.querySelectorAll('[data-profile]'))b.setAttribute('aria-pressed',String(b.dataset.profile===mode));status('Video profil pripravený. Crosshair zostal nezmenený.')}
+function showPage(which){const x=which==='cross';$('crossPage').hidden=!x;$('videoPage').hidden=x;$('tabCross').setAttribute('aria-pressed',String(x));$('tabVideo').setAttribute('aria-pressed',String(!x))}
+function knownSection(a,base){const keys=new Set(base.map(p=>p[0]));return a.filter(p=>keys.has(p[0]))}
+function importCode(){try{const a=decode($('importText').value);const c=knownSection(a,BASE.cross),v=knownSection(a,BASE.video);if(!c.length&&!v.length)throw Error('Kód neobsahuje známe Crosshair alebo Video nastavenia.');for(const [k,val] of c){if(typeof val!==typeof get(BASE.cross,k))throw Error('Nesprávny typ hodnoty: '+k)}for(const [k,val] of v){if(typeof val!==typeof get(BASE.video,k))throw Error('Nesprávny typ hodnoty: '+k)}
+ for(const [k,val] of c)set(cross,k,val);for(const [k,val] of v)set(video,k,val);
+ if(a.some(p=>p[0].startsWith('Hotkey '))&&c.length&&v.length){fullBase=clone(a);$('fullCopy').disabled=false;$('baseInfo').textContent='Celý profil načítaný ('+a.length+' položiek). Kompletný export zachová ostatné nastavenia z tohto profilu.'}
+ if(c.length){selected=-1;$('presetName').textContent='Importovaný crosshair'}renderCross();renderVideo();status('Načítané: '+c.length+' crosshair a '+v.length+' video nastavení.');}catch(e){status(e.message,true)}}
+function payload(kind){if(kind==='cross')return clone(cross);if(kind==='video')return clone(video);if(kind==='combined')return [...clone(video),...clone(cross)];if(kind==='full'&&fullBase){const changes=new Map([...video,...cross]);return fullBase.map(([k,v])=>[k,changes.has(k)?changes.get(k):v]);}throw Error('Najprv načítaj svoj úplný export.')}
+async function copy(kind,manual=false){try{const a=payload(kind),s=manual?a.map(([k,v])=>k+': '+String(v)).join('\n'):checked(a),o=$('outputText');o.value=s;let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch{}if(!ok){o.focus();o.select();try{ok=document.execCommand('copy')}catch{}}if(ok)status(manual?'Ručné hodnoty skopírované.':'Kód skopírovaný. Vlož ho do RIVALS importu.');else{status('Výstup je pripravený. Označ ho a stlač Ctrl+C.');o.focus();o.select()}}catch(e){status(e.message,true)}}
+$('tabCross').onclick=()=>showPage('cross');$('tabVideo').onclick=()=>showPage('video');$('importBtn').onclick=importCode;$('selectOutput').onclick=()=>{$('outputText').focus();$('outputText').select()};for(const b of document.querySelectorAll('[data-copy]'))b.onclick=()=>copy(b.dataset.copy);for(const b of document.querySelectorAll('[data-manual]'))b.onclick=()=>copy(b.dataset.manual,true);for(const b of document.querySelectorAll('[data-profile]'))b.onclick=()=>profile(b.dataset.profile);
+for(const [i,name] of groups.entries())$('filter').add(new Option(name,i));$('filter').onchange=()=>{for(const t of document.querySelectorAll('.tile'))t.hidden=$('filter').value!=='all'&&Math.floor(+t.dataset.i/5)!==+$('filter').value};
+for(let i=0;i<50;i++){const tile=document.createElement('article'),c=document.createElement('canvas'),name=document.createElement('strong'),use=document.createElement('button'),cp=document.createElement('button');tile.className='tile';tile.dataset.i=i;c.width=180;c.height=100;name.textContent=groups[Math.floor(i/5)]+' '+(i%5+1);c.setAttribute('aria-label',name.textContent);draw(c,preset(i));use.textContent='Vybrať';use.className='secondary';use.onclick=()=>choose(i);cp.textContent='Copy Code';cp.onclick=()=>{choose(i);copy('cross')};tile.append(c,name,use,cp);$('grid').append(tile)}
+renderCross();renderVideo();
+
+function imagePreset(){
+ const a=clone(BASE.cross), f=(k,v)=>set(a,'Crosshair '+k,v);
+ for(const k of ['Bars','Dot','Circle'])f(k+' Enabled',k==='Bars');
+ f('Bars Color','#fff1a8');f('Bars Length',4);f('Bars Spacing',0);f('Bars Thickness',2);
+ f('Outline Enabled',true);f('Outline Color','#101010');f('Outline Thickness',1);
+ f('Static',true);f('Rotation',0);f('Scale',1);
+ return a;
+}
+function chooseImage(){
+ cross=imagePreset();selected=50;$('presetName').textContent='Golden Plus · podľa obrázka';
+ renderCross();status('Pridaný crosshair podľa obrázka. Video Settings zostali nezmenené.');
+}
+const imageTile=document.createElement('article');
+imageTile.className='tile';imageTile.dataset.i=50;
+const imageCanvas=document.createElement('canvas');imageCanvas.width=180;imageCanvas.height=100;
+imageCanvas.setAttribute('aria-label','Golden Plus');draw(imageCanvas,imagePreset());
+const imageName=document.createElement('strong');imageName.textContent='Golden Plus';
+const imageUse=document.createElement('button');imageUse.textContent='Vybrať';imageUse.className='secondary';imageUse.onclick=chooseImage;
+const imageCopy=document.createElement('button');imageCopy.textContent='Copy Code';imageCopy.onclick=()=>{chooseImage();copy('cross')};
+imageTile.append(imageCanvas,imageName,imageUse,imageCopy);$('grid').append(imageTile);
+
+// Settings visible in the user's screenshots. Only existing export keys are
+// included in the encoded game profile; other controls are manual references.
+const gameSections=[
+ ['Camera / Pohľad',[
+ ['Horizontal','100%', 'text'],['Vertical','100%','text'],['Inverted X',false,'check'],['Inverted Y',false,'check'],
+ ['Field Of View',100,'known:Camera FOV'],['Gameplay Effects',false,'known:Camera FOV Effects'],
+ ['Non-Scoped Weapons','30%','known:Camera Zoom Effects'],['Scoped Weapons','75%','known:Camera Zoom Effects Scoped'],
+ ['Camera Shake',false,'known:Camera Shake']]],
+ ['Interface',[
+ ['Hide HUD',false,'check'],['Hide Side Tasks',false,'check'],['Padded HUD','Using Controller','text'],['Lobby Data','Current ELO','text']]],
+ ['Graphics',[
+ ['Hide Lobby Elements',false,'check'],['Weapon Inking',false,'check'],['Hide Muzzle Flashes',false,'check'],['Weapons Background','Default','text']]],
+ ['Accessibility',[
+ ['Damage Flashing','Disabled','text'],['Dark Blinds',true,'check']]],
+ ['Performance',[
+ ['Optimized Lighting',false,'known:Shadows Disabled'],['Optimized Textures',false,'known:Textures Disabled'],['Optimized Wraps',false,'known:Wraps Disabled']]],
+ ['Camera / Citlivosť',[
+ ['Sensitivity','100%','text'],['While Aiming','100%','text'],['While Scoped','100%','text']]]
+];
+const manualValues=new Map();
+function renderGameSettings(){
+ const root=$('gameSettings');root.replaceChildren();
+ const note=document.createElement('p');note.className='muted';note.textContent='Nastavenia podľa tvojich obrázkov. Prepínače môžeš meniť. Hodnoty označené „ručne“ sa nekódujú, pretože ich exportný názov nebol potvrdený.';
+ root.append(note);
+ for(const [section,rows] of gameSections){
+  const h=document.createElement('h3');h.textContent=section;h.style.marginTop='20px';root.append(h);
+  for(const [label,initial,type] of rows){
+   const row=document.createElement('div'),lab=document.createElement('label'),input=document.createElement('input'),out=document.createElement('small');
+   row.className='field';lab.textContent=label;out.className='muted';
+   const known=type.startsWith('known:'),key=known?type.slice(6):null;
+   const val=known?get(video,key):(manualValues.has(label)?manualValues.get(label):initial);
+   if(!known&&!manualValues.has(label))manualValues.set(label,initial);
+   if(typeof val==='boolean'){input.type='checkbox';input.checked=val}
+   else if(typeof val==='number'){input.type='number';input.min=0;input.max=120;input.step=1;input.value=val}
+   else {input.type='text';input.value=known?Math.round(val*100)+'%':val}
+   input.setAttribute('aria-label',label);
+   out.textContent=known?'kód':'ručne';
+   input.addEventListener('change',()=>{
+    let v=typeof val==='boolean'?input.checked:input.value;
+    if(typeof val==='number')v=known&&key.startsWith('Camera Zoom')?Math.max(0,Math.min(1,(parseFloat(v)||0)/100)):Number(v);
+    if(known){set(video,key,v);renderVideo()}else manualValues.set(label,v);
+   });
+   row.append(lab,input,out);root.append(row);
+  }
+ }
+}
+const previousRenderVideo=renderVideo;
+renderVideo=function(){previousRenderVideo();renderGameSettings()};
+renderVideo();
+$('copyManualGame').onclick=async()=>{
+ const lines=gameSections.flatMap(([section,rows])=>[section,...rows.map(([label,initial,type])=>{
+  const val=type.startsWith('known:')?get(video,type.slice(6)):manualValues.get(label);
+  const display=typeof val==='boolean'?(val?'Zapnuté':'Vypnuté'):type.startsWith('known:Camera Zoom')?Math.round(val*100)+'%':val;
+  return label+': '+display;
+ }), '']);
+ const text=lines.join('\n');$('outputText').value=text;
+ try{await navigator.clipboard.writeText(text);status('Ručné nastavenia pripravené.')}catch{$('outputText').focus();$('outputText').select();status('Označ a skopíruj ručné nastavenia pomocou Ctrl+C.')}
+};
+
+function chooseWhiteGold(){
+ const a=imagePreset(), f=(k,v)=>set(a,'Crosshair '+k,v);
+ f('Bars Color','#ffe900');f('Bars Length',4);f('Bars Spacing',0);f('Bars Thickness',3);
+ f('Dot Enabled',true);f('Dot Color','#ffe900');f('Dot Size',3);
+ f('Outline Color','#ffffff');f('Outline Thickness',2);
+ cross=a;selected=51;$('presetName').textContent='White Gold · podľa obrázka';
+ renderCross();status('Vybraný White Gold. Video Settings zostali nezmenené.');
+}
+const goldTile=document.createElement('article');
+goldTile.className='tile';goldTile.dataset.i=51;
+const goldCanvas=document.createElement('canvas');goldCanvas.width=180;goldCanvas.height=100;
+goldCanvas.setAttribute('aria-label','White Gold');
+const g=goldCanvas.getContext('2d');g.fillStyle='#344252';g.fillRect(0,0,180,100);
+g.fillStyle='#fff';g.fillRect(86,40,8,20);g.fillRect(80,46,20,8);
+g.fillStyle='#ffe900';g.fillRect(89,43,2,14);g.fillRect(83,49,14,2);
+const goldName=document.createElement('strong');goldName.textContent='White Gold';
+const goldUse=document.createElement('button');goldUse.textContent='Vybrať';goldUse.className='secondary';goldUse.onclick=chooseWhiteGold;
+const goldCopy=document.createElement('button');goldCopy.textContent='Copy Code';goldCopy.onclick=()=>{chooseWhiteGold();copy('cross')};
+goldTile.append(goldCanvas,goldName,goldUse,goldCopy);$('grid').append(goldTile);
+$('filter').addEventListener('change',()=>{goldTile.hidden=$('filter').value!=='all'});
+
+const oldFilter=$('filter').onchange;
+$('filter').onchange=()=>{oldFilter();imageTile.hidden=$('filter').value!=='all'};
+
+</script></body></html>
